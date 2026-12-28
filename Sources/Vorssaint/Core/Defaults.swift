@@ -1030,6 +1030,8 @@ enum DefaultsKey {
     static let notchLockSounds = "notchLockSounds" // padlock sounds as the Mac locks and unlocks
     // Companion: a small friend who rests in the closed island and is the Command Bar's face.
     static let notchMascotEnabled = "notchMascotEnabled"
+    static let ascentEnabled = "ascentEnabled"
+    static let ascentShowInNotch = "ascentShowInNotch"
     static let notchMascotVisits = "notchMascotVisits" // passes through the island now and then
     static let notchMascotReactions = "notchMascotReactions" // comes out to react to what the island sees
     static let notchMascotStyle = "notchMascotStyle" // NotchMascotStyle.rawValue
@@ -1654,6 +1656,8 @@ enum Defaults {
         DefaultsKey.notchLockScreen: false,
         DefaultsKey.notchLockSounds: false,
         DefaultsKey.notchMascotEnabled: false,
+        DefaultsKey.ascentEnabled: true,
+        DefaultsKey.ascentShowInNotch: true,
         DefaultsKey.notchMascotVisits: true,
         DefaultsKey.notchMascotReactions: true,
         DefaultsKey.notchMascotStyle: NotchMascotStyle.minimal.rawValue,

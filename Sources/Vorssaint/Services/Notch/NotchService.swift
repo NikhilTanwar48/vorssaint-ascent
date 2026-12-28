@@ -624,13 +624,14 @@ final class NotchService: ObservableObject {
 
     var compactActivity: NotchCompactActivity? {
         // A new song waiting for its notice is not drawn yet.
-        activitySelection.current(available: awaitsTrackNotice ? compactActivities.filter { $0 != .music } : compactActivities)
+        return activitySelection.current(available: awaitsTrackNotice ? compactActivities.filter { $0 != .music } : compactActivities)
     }
 
     var compactActivities: [NotchCompactActivity] {
         NotchSupport.compactActivities(timer: hasTimerActivity, watch: hasWatchActivity, downloads: hasDownloadActivity,
-                                      agents: hasAgentActivity, calendar: hasCalendarActivity,
-                                      music: hasMusicActivity, keepAwake: hasKeepAwakeActivity)
+                                       agents: hasAgentActivity, calendar: hasCalendarActivity,
+                                       music: hasMusicActivity, keepAwake: hasKeepAwakeActivity,
+                                       ascent: false)
     }
 
     var showsCompactActivityPicker: Bool {
@@ -1216,6 +1217,8 @@ final class NotchService: ObservableObject {
                 NotchKeepAwakeSupport.compactText(until: $0, now: Date(), locale: Locale(identifier: language.rawValue))
             }
             return layout.keepAwakeSurface(reading: reading, geometry: geometry)
+        case .ascent:
+            return geometry.restingSize(showsContent: true)
         }
     }
 
@@ -1576,7 +1579,12 @@ final class NotchService: ObservableObject {
         guard let panel else { return }
         let reopening = reopeningDestination
         let useReopeningSurface = module == nil && !expanded && !appPanel && !sections && metric == nil
-        let destination = module.flatMap { modules.contains($0) ? $0 : nil } ?? reopening.module
+        let destination = module.flatMap {
+            modules.contains($0)
+                || ($0 == .ascent && AppFeature.ascent.isAvailable
+                    && UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch))
+                ? $0 : nil
+        } ?? reopening.module
         let appPanel = appPanel || (useReopeningSurface && reopening.appPanel)
         let sections = sections || (useReopeningSurface && reopening.sections)
         if useReopeningSurface && reopening.appPanel { MenuPanelFocus.shared.showNormalPanel() }

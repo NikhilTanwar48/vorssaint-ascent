@@ -152,6 +152,7 @@ struct NotchPagePreview: View {
 
     var body: some View {
         switch module {
+        case .ascent: AscentDashboardView(service: notch)
         case .timer: NotchTimerView(size: size)
         case .camera: camera
         // The island hands these rows their clearing from outside the page.
@@ -390,6 +391,7 @@ extension NotchModule {
     /// can be scanned by eye.
     var settingsTint: Color {
         switch self {
+        case .ascent: return .cyan
         case .controls: return .blue
         case .mixer: return .purple
         case .music: return .pink

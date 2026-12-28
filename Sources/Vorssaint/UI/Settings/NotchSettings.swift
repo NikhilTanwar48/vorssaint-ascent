@@ -419,6 +419,13 @@ struct NotchSettings: View {
 
     @ViewBuilder private func moduleOptions(_ module: NotchModule) -> some View {
         switch module {
+        case .ascent:
+            Toggle("Show Ascent in Dynamic Island",
+                   isOn: Binding(get: {
+                       UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch)
+                   }, set: {
+                       UserDefaults.standard.set($0, forKey: DefaultsKey.ascentShowInNotch)
+                   }))
         case .controls:
             let primary = [NotchControlItem.music, .volume, .brightness, .keyboardLight]
             HStack(spacing: 10) {
@@ -912,6 +919,7 @@ struct NotchSettings: View {
         case .scratchpad: return .scratchpad
         case .agents: return .notchAgents
         case .watch: return .notchWatch
+        case .ascent: return .ascent
         }
     }
 
@@ -1102,6 +1110,7 @@ struct NotchSettings: View {
             (module != .timer || timerEnabled) && (module != .camera || cameraEnabled)
                 && (module != .calendar || calendarEnabled) && (module != .notifications || notificationsEnabled)
                 && (module != .agents || agentsEnabled) && (module != .watch || watchEnabled)
+                && (module != .ascent || UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch))
                 && !hidden.split(separator: ",").contains(Substring(module.rawValue))
         } set: { shown in
             if module == .timer { timerEnabled = shown }
@@ -1110,6 +1119,7 @@ struct NotchSettings: View {
             if module == .notifications { notificationsEnabled = shown }
             if module == .agents { agentsEnabled = shown }
             if module == .watch { watchEnabled = shown }
+            if module == .ascent { UserDefaults.standard.set(shown, forKey: DefaultsKey.ascentShowInNotch) }
             var values = Set(hidden.split(separator: ",").map(String.init))
             if shown { values.remove(module.rawValue) } else { values.insert(module.rawValue) }
             hidden = values.sorted().joined(separator: ",")

@@ -119,6 +119,8 @@ struct NotchCompanionMark: View {
 
     var body: some View {
         switch companion {
+        case .ascent:
+            EmptyView()
         case .downloads:
             downloadIndicator
         case .agents:
@@ -167,6 +169,7 @@ struct NotchCompanionMark: View {
     /// from the strip's top and bottom.
     static func inset(_ companion: NotchCompactActivity, geometry: NotchGeometry) -> CGFloat {
         switch companion {
+        case .ascent: return 0
         case .agents:
             let side = agentMarkSize(working.count, geometry)
             return geometry.compactActivityEdgeInset(boxHeight: side + 4, radius: (side + 4) / 2)
@@ -182,6 +185,7 @@ struct NotchCompanionMark: View {
 
     static func label(_ companion: NotchCompactActivity, language: AppLanguage) -> String {
         switch companion {
+        case .ascent: return "Ascent"
         case .downloads:
             return FeatureStrings.notchFiles(language).downloadsTitle
         case .agents:

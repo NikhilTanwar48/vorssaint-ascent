@@ -103,6 +103,8 @@ struct NotchView: View {
             } else {
                 expanded
             }
+        } else if ascentHasPriority {
+            AscentNotchStrip(service: service)
         } else if service.dragPlaceholder {
             Group {
                 if service.mascotOn {
@@ -240,6 +242,7 @@ struct NotchView: View {
             case .calendar: NotchCapsuleCalendarStrip(service: service, size: size)
             case .music: NotchCapsuleMusicStrip(service: service, size: size, interactive: true)
             case .keepAwake: NotchCapsuleKeepAwakeStrip(service: service, size: size)
+            case .ascent: AscentNotchStrip(service: service)
             }
         } else {
             // Handed down, the wings stay as they were drawn while a strip
@@ -254,11 +257,25 @@ struct NotchView: View {
             case .calendar: NotchCalendarStrip(service: service, displayGeometry: geometry)
             case .music: NotchMusicStrip(service: service, displayGeometry: geometry, interactive: true)
             case .keepAwake: NotchKeepAwakeStrip(service: service, displayGeometry: geometry)
+            case .ascent: AscentNotchStrip(service: service)
             }
         }
     }
 
-    private var compact: some View { NotchRestingStrip(service: service) }
+    @ViewBuilder private var compact: some View {
+        if UserDefaults.standard.bool(forKey: DefaultsKey.ascentEnabled)
+            && UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch) {
+            AscentNotchStrip(service: service)
+        } else {
+            NotchRestingStrip(service: service)
+        }
+    }
+
+    private var ascentHasPriority: Bool {
+        UserDefaults.standard.bool(forKey: DefaultsKey.ascentEnabled)
+            && UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch)
+            && AppFeature.ascent.isAvailable
+    }
 
     /// The Command Bar in the open island: its field below the camera, its
     /// list below the field, and the island as tall as the two.
@@ -553,6 +570,7 @@ struct NotchView: View {
             }
         } else {
             switch service.selected {
+            case .ascent: AscentDashboardView(service: service)
             case .timer: NotchTimerView(size: pageSize)
             case .camera:
                 NotchCameraView(size: pageSize)
@@ -803,6 +821,7 @@ struct NotchShape: Shape {
 extension NotchModule: PanelOrderItem {
     func title(_ language: AppLanguage) -> String {
         switch self {
+        case .ascent: return "Ascent"
         case .timer: return FeatureStrings.notchActivities(language).timer
         case .camera: return FeatureStrings.notchActivities(language).camera
         case .notifications: return FeatureStrings.notchNotifications(language).title

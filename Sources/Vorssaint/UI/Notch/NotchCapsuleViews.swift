@@ -407,6 +407,8 @@ private struct NotchCapsuleCompanionMark: View {
 
     var body: some View {
         switch companion {
+        case .ascent:
+            EmptyView()
         case .downloads:
             HStack(spacing: CapsuleLayout.markSpacing) {
                 NotchCapsuleSymbol(name: "arrow.down.circle.fill")

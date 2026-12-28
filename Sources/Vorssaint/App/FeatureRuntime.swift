@@ -402,6 +402,13 @@ final class FeatureRuntime: ObservableObject {
         .notchMascot: {
             if AppFeature.notch.isAvailable { NotchService.shared.syncWithPreferences() }
         },
+        .ascent: {
+            if AppFeature.notch.isAvailable && AppFeature.ascent.isAvailable {
+                AscentService.shared.syncWithPreferences()
+            } else {
+                AscentService.shared.stop()
+            }
+        },
         .scratchpad: { ScratchpadService.shared.syncWithPreferences() },
         .commandBar: { CommandBarService.shared.syncWithPreferences() },
         .cleaner: {
