@@ -7,6 +7,23 @@
 
 <h1 align="center">Vorssaint</h1>
 
+## Ascent fork
+
+This branch adds a local learning dashboard, a 32-week AI engineering curriculum,
+focus sessions and review scheduling to Vorssaint. Open **Settings → Ascent →
+Open Ascent Dashboard**, or click a task in the Dynamic Island.
+
+With the build prerequisites below, run `./build.sh --dev` to build an isolated
+Developer app in `build/stage.noindex/`. Run `./build.sh` for the regular
+`build/stage/Vorssaint.app`. The regular build shares the official app's bundle
+identifier and preferences. Back up the installed app and settings before
+replacing it in Applications. Local signing may require fresh macOS permission
+approvals. Official updates replace the fork; merge upstream changes and rebuild
+to keep Ascent. Run `./build.sh --test` for the repository tests.
+
+Learning progress stays in Application Support. Never commit progress exports,
+preferences, signing identities or backups.
+
 <p align="center">
   One menu bar icon doing the job of a dozen paid Mac apps.<br>
   Install only what you use.

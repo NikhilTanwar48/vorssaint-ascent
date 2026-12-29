@@ -1,0 +1,21 @@
+Python|Harvard CS50P cs50.harvard.edu/python/|Exercism exercism.org/tracks/python
+NumPy|NumPy Learn numpy.org/learn/|Kaggle www.kaggle.com/learn
+Pandas|Pandas Tutorials pandas.pydata.org/docs/getting_started/intro_tutorials/|Kaggle Pandas www.kaggle.com/learn/pandas
+SQL|SQLBolt sqlbolt.com/|DataLemur datalemur.com/
+Git|Learn Git Branching learngitbranching.js.org/|Pro Git git-scm.com/book/en/v2
+Linux|MIT Missing Semester missing.csail.mit.edu/|Linux Journey linuxjourney.com/
+APIs|FastAPI fastapi.tiangolo.com/tutorial/|Requests requests.readthedocs.io/
+Mathematics|Khan Academy www.khanacademy.org/math|3Blue1Brown www.3blue1brown.com/
+Statistics|StatQuest www.youtube.com/@statquest|Khan Academy Statistics www.khanacademy.org/math/statistics-probability
+Machine learning|Google ML developers.google.com/machine-learning/crash-course|Scikit-learn scikit-learn.org/stable/
+Deep learning|Karpathy karpathy.ai/zero-to-hero.html|PyTorch pytorch.org/tutorials/
+NLP|Hugging Face huggingface.co/learn|Illustrated Transformer jalammar.github.io/illustrated-transformer/
+LLMs|Hugging Face LLM Course huggingface.co/learn/llm-course/|OpenAI Cookbook cookbook.openai.com/
+RAG|LlamaIndex docs.llamaindex.ai/|Qdrant qdrant.tech/documentation/
+Agents|Hugging Face Agents huggingface.co/learn/agents-course|LangChain docs.langchain.com/
+MCP|MCP modelcontextprotocol.io/|GitHub github.com/modelcontextprotocol
+Evaluation|RAGAS docs.ragas.io/|DeepEval deepeval.com/
+Docker|Docker docs.docker.com/get-started/|Docker Playground labs.play-with-docker.com/
+AWS|Skill Builder skillbuilder.aws/|AWS docs docs.aws.amazon.com/
+MLOps|Made With ML madewithml.com/|MLOps Zoomcamp github.com/DataTalksClub/mlops-zoomcamp
+DSA|NeetCode neetcode.io/|LeetCode leetcode.com/

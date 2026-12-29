@@ -534,11 +534,23 @@ final class NotchService: ObservableObject {
     /// on the desktop. Hiding full-screen content alone never enables it.
     private var hoverOpeningEnabled: Bool {
         hiddenInFullscreen ? UserDefaults.standard.bool(forKey: DefaultsKey.notchHoverInFullscreen)
-            : UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnHover)
+            : ascentPreview || UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnHover)
     }
 
+    var ascentPreview: Bool {
+        modules.contains(.ascent) && compactActivity == nil && notice == nil && captureControls == nil && !dragPlaceholder
+            && UserDefaults.standard.bool(forKey: DefaultsKey.ascentEnabled)
+            && UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch)
+    }
+    var ascentGeometry: NotchGeometry { geometry.compactTimerGeometry(showsDownloads:false,wing:76) }
+    private var ascentHeight: CGFloat = 350
+    func measureAscent(_ value: CGFloat) {
+        guard expanded, selected == .ascent, value != ascentHeight else { return }
+        ascentHeight = value; refreshPresentation()
+    }
     private var closesAfterClick: Bool {
-        !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnHover)
+        if expanded && selected == .ascent { return true }
+        return !UserDefaults.standard.bool(forKey: DefaultsKey.notchOpenOnHover)
             && UserDefaults.standard.bool(forKey: DefaultsKey.notchCloseOnPointerExit)
     }
 
@@ -630,8 +642,7 @@ final class NotchService: ObservableObject {
     var compactActivities: [NotchCompactActivity] {
         NotchSupport.compactActivities(timer: hasTimerActivity, watch: hasWatchActivity, downloads: hasDownloadActivity,
                                        agents: hasAgentActivity, calendar: hasCalendarActivity,
-                                       music: hasMusicActivity, keepAwake: hasKeepAwakeActivity,
-                                       ascent: false)
+                                       music: hasMusicActivity, keepAwake: hasKeepAwakeActivity)
     }
 
     var showsCompactActivityPicker: Bool {
@@ -994,7 +1005,7 @@ final class NotchService: ObservableObject {
                                      timerHasSession: NotchTimerService.shared.session.hasSession,
                                      timerMode: NotchTimerService.shared.session.hasSession
                                         ? NotchTimerService.shared.session.mode : NotchTimerSupport.savedMode(),
-                                     agentsHeight: module == .agents && !detail && !panel
+                                     ascentHeight: ascentHeight, agentsHeight: module == .agents && !detail && !panel
                                         ? agentsContentHeight(width: geometry.contentWidth) : nil)
     }
 
@@ -1081,7 +1092,7 @@ final class NotchService: ObservableObject {
             return geometry.notificationPreviewSize(minimumWidth: notice.minimumPreviewWidth,
                                                     contentHeight: notice.previewContentHeight)
         }
-        if peeking { return geometry.peek }
+        if peeking { return ascentPreview ? ascentGeometry.compactActivitySize : geometry.peek }
         if showsCompactActivityPicker { return compactActivityPickerLayout.size }
         if compactActivity != nil {
             var resting = compactActivityGeometry.compactActivitySize
@@ -1579,12 +1590,7 @@ final class NotchService: ObservableObject {
         guard let panel else { return }
         let reopening = reopeningDestination
         let useReopeningSurface = module == nil && !expanded && !appPanel && !sections && metric == nil
-        let destination = module.flatMap {
-            modules.contains($0)
-                || ($0 == .ascent && AppFeature.ascent.isAvailable
-                    && UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch))
-                ? $0 : nil
-        } ?? reopening.module
+        let destination = module.flatMap { modules.contains($0) ? $0 : nil } ?? reopening.module
         let appPanel = appPanel || (useReopeningSurface && reopening.appPanel)
         let sections = sections || (useReopeningSurface && reopening.sections)
         if useReopeningSurface && reopening.appPanel { MenuPanelFocus.shared.showNormalPanel() }
@@ -1670,7 +1676,7 @@ final class NotchService: ObservableObject {
         closeCapture?()
     }
 
-    func toggle() { expanded ? collapse() : open() }
+    func toggle() { expanded ? collapse() : open(ascentPreview ? .ascent : nil) }
 
     /// The island stays on screen, so only a manual resign takes its keyboard.
     /// While Vorssaint stays the active app (its Settings window is open, for
@@ -1738,7 +1744,7 @@ final class NotchService: ObservableObject {
         // The activity picker replaces that opening and keeps its hover response.
         let opensOnHover = hoverOpeningEnabled
             && UserDefaults.standard.bool(forKey: DefaultsKey.notchHoverExpands) && !showsCompactActivityPicker
-        let emphasize = inside && !hiddenInFullscreen && !hiddenUntilHover && !expanded && !peeking && !dragPlaceholder
+        let emphasize = inside && !ascentPreview && !hiddenInFullscreen && !hiddenUntilHover && !expanded && !peeking && !dragPlaceholder
             && notice == nil && captureControls == nil && !opensOnHover
             && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         if hoverEmphasized != emphasize || showedPicker != showsCompactActivityPicker || unnamesMusic {
@@ -1814,7 +1820,7 @@ final class NotchService: ObservableObject {
                       self.geometry.contains(NSEvent.mouseLocation, in: self.watchesHiddenHover ? self.geometry.collapsed : self.surfaceSize) else { return }
                 // Following the closed island ends as it opens or peeks.
                 self.removeHoverExitMonitors()
-                if UserDefaults.standard.bool(forKey: DefaultsKey.notchHoverExpands) {
+                if !self.ascentPreview && UserDefaults.standard.bool(forKey: DefaultsKey.notchHoverExpands) {
                     self.open(takeFocus: false)
                 } else {
                     self.mutatePresentation(transitionContent: .reveal) { self.peeking = true }
@@ -1822,7 +1828,7 @@ final class NotchService: ObservableObject {
                 }
             }
             hoverWork = work
-            let delay = NotchSupport.sanitizedHoverDelay(UserDefaults.standard.double(forKey: DefaultsKey.notchHoverDelay))
+            let delay = ascentPreview ? 0.2 : NotchSupport.sanitizedHoverDelay(UserDefaults.standard.double(forKey: DefaultsKey.notchHoverDelay))
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
         } else if holdsNotification
                     || NotchSupport.closesOnPointerExit(expanded: expanded, peeking: peeking, openedByHover: openedByHover,
@@ -1842,7 +1848,7 @@ final class NotchService: ObservableObject {
             }
             hoverWork = work
             let delay = NotchSupport.closeDelay()
-            DispatchQueue.main.asyncAfter(deadline: .now() + (expanded || noticeExpanded ? delay : 0.12), execute: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + ((expanded && selected == .ascent || peeking && ascentPreview) ? 0.5 : (expanded || noticeExpanded ? delay : 0.12)), execute: work)
         }
     }
 
@@ -2971,6 +2977,11 @@ final class NotchService: ObservableObject {
             NotificationCenter.default.post(name: .notchMascotRestYields, object: nil)
         }
         var presented = expanded ? expandedGeometry : geometry
+        if expanded && selected == .ascent {
+            presented.ascentTransitionDuration = 0.35
+        } else if !expanded && selected == .ascent && contentTransition == .dismiss {
+            presented.ascentTransitionDuration = 0.30
+        }
         presented.surfaceShift = surfaceShift
         windowHost?.present(size: size, geometry: presented, animated: animated,
                             transitionContent: contentTransition,
@@ -3638,7 +3649,7 @@ final class NotchService: ObservableObject {
             guard let self, self.running, !self.suspended, self.canFollowPointer,
                   let screen = NSScreen.screens.first(where: { $0.notchDisplayID == id }) else { return }
             self.move(to: screen)
-            if self.compactActivity == .calendar { self.openCountdownEvent() } else { self.open() }
+            if self.compactActivity == .calendar { self.openCountdownEvent() } else { self.open(self.ascentPreview ? .ascent : nil) }
         }
     }
 

@@ -11,6 +11,22 @@ enum SelfTest {
         var failures: [String] = []
         var warnings: [String] = []
 
+        do {
+            let seed = try AscentRoadmapLoader.bundled()
+            let study = AscentService()
+            for day in seed.days {
+                for task in day.subtasks {
+                    study.openTask(task.id, in: day)
+                    study.chosen = nil
+                    if study.section != "My lesson" || study.lessonTab != "Task"
+                        || study.index != day.dayIndex || study.taskID != task.id
+                        || !study.plan.completedTaskIDs.isEmpty {
+                        failures.append("Ascent task navigation: \(task.id)")
+                    }
+                }
+            }
+        } catch { failures.append("Ascent bundle: \(error)") }
+
         var assertionID = IOPMAssertionID(0)
         let result = IOPMAssertionCreateWithName("PreventUserIdleSystemSleep" as CFString,
                                                  IOPMAssertionLevel(kIOPMAssertionLevelOn),

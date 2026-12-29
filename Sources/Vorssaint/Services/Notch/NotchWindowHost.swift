@@ -450,7 +450,7 @@ final class NotchWindowHost: NSObject, CAAnimationDelegate {
         animation.values = paths
         animation.keyTimes = motion.keyTimes.map { NSNumber(value: $0) }
         animation.calculationMode = .linear
-        animation.duration = motion.duration
+        animation.duration = geometry.ascentTransitionDuration ?? motion.duration
         if let carried {
             // Timed from the moment it was taken, however long content drawn
             // in the same pass keeps it off the screen.

@@ -64,6 +64,8 @@ enum NotchMusicVisibilityTests {
         var suspended = false
         var expanded = false
         var peeking = false
+        var ascentPreview = false
+        var ascentGeometry: NotchGeometry { geometry.compactTimerGeometry(showsDownloads:false,wing:76) }
         var showingAppPanel = false
         var showingSections = false
         var showingCommandBar = false
@@ -157,6 +159,14 @@ enum NotchMusicVisibilityTests {
         defaults.set(true, forKey: DefaultsKey.notchEnabled)
         defaults.set(false, forKey: DefaultsKey.notchTrackChange)
         let service = Service()
+        let guest = Service()
+        let idle = guest.surfaceSize
+        guest.ascentPreview = true
+        suite.expect(guest.surfaceSize == idle, "Ascent eligibility does not resize the idle surface")
+        guest.peeking = true
+        suite.expect(guest.surfaceSize == guest.ascentGeometry.compactActivitySize, "Only preview uses Ascent wings")
+        guest.peeking = false
+        suite.expect(guest.surfaceSize == idle, "Leaving preview restores the original hit area")
         let reader = NotchMusicService.shared
         service.modules = NotchSupport.modules(in: defaults)
 

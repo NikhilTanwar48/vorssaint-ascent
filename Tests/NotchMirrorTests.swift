@@ -157,7 +157,8 @@ enum NotchMirrorContract {
             return NotchMirror(host: host, model: NotchMirrorModel(geometry: geometry, size: size))
         }
         func collapse() { collapses += 1; expanded = false; peeking = false }
-        func open() { opened += 1; expanded = true }
+        var ascentPreview = false
+        func open(_ module: NotchModule? = nil) { opened += 1; expanded = true }
         func openCountdownEvent() { countdownOpenings += 1; expanded = true }
         func move(to screen: NSScreen) { displayID = screen.notchDisplayID; moves.append(screen.notchDisplayID) }
     }

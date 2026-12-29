@@ -277,6 +277,7 @@ if (( TEST )); then
     TEST_OBJECT_DIR="build/objects/tests"
     mkdir -p "$TEST_OBJECT_DIR"
     TEST_SOURCES=(
+        Sources/Vorssaint/Services/Ascent/Ascent{Models,Library,Persistence,Planning,FocusPersistence,Revision,Examples,Discovery}.swift
         Sources/Vorssaint/Services/Media/MediaSupport.swift
         Sources/Vorssaint/Services/EventTapSupport.swift
         Sources/Vorssaint/Services/MainThreadGate.swift
@@ -763,6 +764,8 @@ cp "build/$NOW_PLAYING_ADAPTER" "$STAGE/Contents/Frameworks/$NOW_PLAYING_ADAPTER
 cp Resources/now-playing.pl "$STAGE/Contents/Resources/now-playing.pl"
 cp Resources/agent-prices.json "$STAGE/Contents/Resources/agent-prices.json"
 cp Resources/AscentRoadmap.json "$STAGE/Contents/Resources/AscentRoadmap.json"
+cp Resources/AscentCurriculumV2.json "$STAGE/Contents/Resources/AscentCurriculumV2.json"
+cp Resources/AscentLibrary.txt "$STAGE/Contents/Resources/AscentLibrary.txt"
 cp Resources/com.vorssaint.utils.fan-control.plist \
     "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
 cp Resources/Info.plist "$STAGE/Contents/Info.plist"

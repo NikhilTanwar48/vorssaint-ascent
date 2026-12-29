@@ -99,6 +99,8 @@ enum NotchHoverTests {
         var running = true, suspended = false, inside = false, hoverEmphasized = false
         var pinned = false, heldDrag = false, keepsWorkingSurface = false
         var expanded = false, peeking = false, dragPlaceholder = false, openedByHover = false
+        var ascentPreview = false
+        var selected = NotchModule.controls
         var captureControls: Bool?, notice: NotchNotice?
         var noticeExpanded = false
         var noticeWork: DispatchWorkItem?
@@ -228,6 +230,38 @@ enum NotchHoverTests {
             service.hover(false)
         }
         for physical in [false, true] {
+            let study = fixture(physical:physical)
+            study.ascentPreview = true
+            UserDefaults.standard.expands = true
+            study.hover(true)
+            DispatchQueue.main.advance(0.19)
+            expect(!study.peeking && !study.expanded && !study.hoverEmphasized,"Ascent stays hidden before dwell")
+            leave(study)
+            DispatchQueue.main.advance(0.02)
+            expect(!study.peeking,"Ascent cancels early exit")
+            let top = CGPoint(x:study.geometry.screen.midX,y:study.geometry.screen.maxY)
+            NSEvent.mouseLocation = top
+            study.hover(true)
+            DispatchQueue.main.advance(0.21)
+            expect(study.peeking && !study.expanded,"Ascent previews after dwell")
+            leave(study)
+            DispatchQueue.main.advance(0.49)
+            expect(study.peeking,"Ascent keeps exit grace period")
+            NSEvent.mouseLocation = top
+            study.hover(true)
+            DispatchQueue.main.advance(0.1)
+            expect(study.peeking,"Ascent re-entry cancels pending exit")
+            study.collapse()
+            study.hover(true)
+            DispatchQueue.main.advance(0.3)
+            expect(!study.peeking,"Escape suppression survives pointer movement")
+            leave(study)
+            NSEvent.mouseLocation = top
+            study.hover(true)
+            DispatchQueue.main.advance(0.21)
+            leave(study)
+            DispatchQueue.main.advance(0.51)
+            expect(!study.peeking,"Ascent fully retracts after exit")
             for reduced in [false, true] {
                 let picker = fixture(physical: physical)
                 picker.compactActivity = .agents

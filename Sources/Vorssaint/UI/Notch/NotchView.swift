@@ -103,8 +103,6 @@ struct NotchView: View {
             } else {
                 expanded
             }
-        } else if ascentHasPriority {
-            AscentNotchStrip(service: service)
         } else if service.dragPlaceholder {
             Group {
                 if service.mascotOn {
@@ -169,12 +167,16 @@ struct NotchView: View {
                 .transition(.opacity)
             }
         } else if service.peeking {
-            HStack {
-                navigation
-                Spacer(minLength: 8)
-                NotchIconButton(symbol: "chevron.down", title: text.open) { service.open() }
+            if service.ascentPreview {
+                AscentNotchStrip(service: service)
+            } else {
+                HStack {
+                    navigation
+                    Spacer(minLength: 8)
+                    NotchIconButton(symbol: "chevron.down", title: text.open) { service.open() }
+                }
+                .padding(.horizontal, NotchLayout.horizontalInset).padding(.top, service.geometry.safeContentTop)
             }
-            .padding(.horizontal, NotchLayout.horizontalInset).padding(.top, service.geometry.safeContentTop)
         } else if let activity = service.compactActivity {
             if service.showsCompactActivityPicker {
                 let layout = service.compactActivityPickerLayout
@@ -262,20 +264,9 @@ struct NotchView: View {
         }
     }
 
-    @ViewBuilder private var compact: some View {
-        if UserDefaults.standard.bool(forKey: DefaultsKey.ascentEnabled)
-            && UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch) {
-            AscentNotchStrip(service: service)
-        } else {
-            NotchRestingStrip(service: service)
-        }
-    }
+    private var compact: some View { NotchRestingStrip(service: service) }
 
-    private var ascentHasPriority: Bool {
-        UserDefaults.standard.bool(forKey: DefaultsKey.ascentEnabled)
-            && UserDefaults.standard.bool(forKey: DefaultsKey.ascentShowInNotch)
-            && AppFeature.ascent.isAvailable
-    }
+
 
     /// The Command Bar in the open island: its field below the camera, its
     /// list below the field, and the island as tall as the two.

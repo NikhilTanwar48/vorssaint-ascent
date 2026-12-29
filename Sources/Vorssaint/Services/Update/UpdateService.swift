@@ -208,6 +208,12 @@ final class UpdateService: ObservableObject {
     func downloadAndInstall() {
         if AppInfo.isDeveloperBuild { return }  // never replace the local dev build over itself
         guard let downloadURL else { return }
+        let confirmation = NSAlert()
+        confirmation.messageText = "Replace this Ascent build with official Vorssaint?"
+        confirmation.informativeText = "The official update removes the Ascent dashboard and learning tools. To keep Ascent, cancel and build an updated version from your fork."
+        confirmation.addButton(withTitle: "Keep Ascent")
+        confirmation.addButton(withTitle: "Install Official Version")
+        guard confirmation.runModal() == .alertSecondButtonReturn else { return }
         // Pre-flight BEFORE spending the download: a translocated app or one
         // running from a read-only volume (the mounted DMG) can never be
         // replaced in place, so say so now instead of after the download.
